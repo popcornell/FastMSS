@@ -37,7 +37,7 @@ from omegaconf import DictConfig
 from tqdm import tqdm
 
 from fastmss.rirsimulator import RIRSimulator
-from fastmss.simulator import ConversationalMeetingSimulator
+from fastmss.simulator import ConversationalMeetingSimulator, validate_speech_sample_rate
 from fastmss.utils import split_monocuts_batch
 
 logging.basicConfig(level=logging.INFO)
@@ -71,6 +71,7 @@ def _build_spk2cuts(cfg, all_cuts):
     n_dropped_duration = 0
     n_dropped_alignment = 0
     for cut in all_cuts:
+        validate_speech_sample_rate(cut, cfg.samplerate)
         n_total += 1
         if (
             cut.duration > cfg.max_utt_duration

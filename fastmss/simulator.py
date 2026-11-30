@@ -41,6 +41,17 @@ _audio_cache = {}
 _audio_cache_lock = threading.Lock()
 
 
+def validate_speech_sample_rate(cut, sample_rate):
+    """Require the cut's effective rate, including Lhotse transforms, to match."""
+    if cut.sampling_rate != sample_rate:
+        raise ValueError(
+            f"Speech cut {cut.id!r} has sampling rate {cut.sampling_rate} Hz, "
+            f"but FastMSS is configured for {sample_rate} Hz. "
+            f"Resample the source audio or Lhotse cuts to {sample_rate} Hz "
+            "before simulation; changing metadata alone does not resample audio."
+        )
+
+
 def cached_load_audio(cut):
     """Load audio for a cut, using a thread-safe in-memory cache.
     Returns a copy so callers can mutate freely."""
@@ -505,6 +516,7 @@ class ConversationalMeetingSimulator:
                     current_speaker = np.random.choice(sampled_spk)
 
             cut = np.random.choice(self.spk2cuts[current_speaker])
+            validate_speech_sample_rate(cut, self.cfg.samplerate)
 
             # Load audio # optionally perturb speed here ? I think it is faster with torchaudio.
             if self.cfg.speed_perturb:

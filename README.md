@@ -77,6 +77,15 @@ bash preprocessing/download_wham.sh /path/to/wham
 
 ### 2. Generate meetings
 
+Source speech cuts must have the same effective sampling rate as `samplerate`
+(16,000 Hz by default). FastMSS raises `ValueError` on a mismatch before starting
+meeting workers; direct simulator calls also check each selected cut. FastMSS
+does not resample speech automatically. Resample during data preparation, either
+by converting the audio files and rebuilding their manifests or by applying
+Lhotse's `cuts.resample(16000)` before saving the CutSet. Lhotse resampling
+transforms are supported; changing a WAV header or manifest rate alone is not
+resampling.
+
 All paths are set via Hydra CLI overrides — no config file editing needed:
 
 The pipeline is part of the installed package. After `pip install`, it can be run from any directory as `python -m fastmss.recipes.sim` or with the equivalent `fastmss-sim` command.
@@ -129,6 +138,7 @@ python -m fastmss.recipes.sim \
 | `duration` | Target meeting duration in seconds | `60` |
 | `min_max_spk` | Speaker count range `[min, max]` | `[2, 4]` |
 | `n_jobs` | Parallel workers | `8` |
+| `samplerate` | Output rate in Hz; source speech cuts must match | `16000` |
 
 **Augmentation (all independently toggleable):**
 
